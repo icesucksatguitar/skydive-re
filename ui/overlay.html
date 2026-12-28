@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Skydive RE overlay</title>
+<style>
+  html { font: 600 14px/20px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: #161513; }
+  body { margin: 0; overflow: hidden; background: transparent; }
+  svg { position: fixed; inset: 0; width: 100%; height: 100%; }
+  path { fill: none; stroke: #161513; stroke-width: 2.75; stroke-linecap: round; stroke-linejoin: round; }
+  path.rim { stroke: #faf8f4; stroke-width: 6.5; }
+  .label, #status {
+    position: fixed;
+    box-sizing: border-box;
+    background: #faf8f4;
+    border: 1.5px solid #161513;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  }
+  .label { max-width: 320px; padding: 5px 12px; border-radius: 10px; }
+  #status {
+    left: 16px;
+    max-width: 420px;
+    max-height: 30vh;
+    overflow: hidden;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-weight: 500;
+    font-size: 12.5px;
+    border-width: 1px;
+  }
+  #status:empty { display: none; }
+</style>
+<svg id="lines" aria-hidden="true"></svg>
+<div id="labels"></div>
+<div id="status"></div>
+<script src="overlay.js"></script>
+</html>

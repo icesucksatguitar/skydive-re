@@ -1,0 +1,1229 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skydive RE</title>
+  <link rel="stylesheet" href="theme.css">
+  <style>
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 228px 1fr;
+      height: 100%;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-subtle);
+      border-right: 1px solid var(--border);
+      padding: 18px 12px 14px;
+      user-select: none;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 10px 16px;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-mark svg {
+      width: 17px;
+      height: 17px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 4px 14px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .status-dot.ok { background: var(--ok); }
+    .status-dot.warn { background: var(--warn); }
+    .status-dot.danger { background: var(--danger); }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.88); }
+    }
+
+    .status-dot.pulse {
+      animation: pulseDot 1.3s ease-in-out infinite;
+    }
+
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex: 1;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      text-align: left;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .nav-item:hover {
+        background: var(--surface-hover);
+        color: var(--ink);
+      }
+    }
+
+    .nav-item[aria-current="page"] {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sidebar-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 13px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 550;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn:hover:not(:disabled) {
+        background: var(--surface-hover);
+        border-color: var(--border-strong);
+      }
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn.primary:hover:not(:disabled) {
+        opacity: 0.9;
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+    }
+
+    .btn.danger {
+      background: var(--danger);
+      color: var(--danger-ink);
+      border-color: var(--danger);
+    }
+
+    .btn.ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--ink-secondary);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn.ghost:hover:not(:disabled) {
+        background: var(--surface-hover);
+        color: var(--ink);
+        border-color: transparent;
+      }
+    }
+
+    .btn.sm {
+      height: 29px;
+      padding: 0 10px;
+      font-size: 12.5px;
+    }
+
+    /* Main Content */
+    .content {
+      overflow-y: auto;
+      padding: 28px 36px 40px;
+    }
+
+    .view {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      margin-bottom: 22px;
+    }
+
+    .page-header h1 {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .page-header p {
+      margin-top: 4px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+
+    .card-desc {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .chip.ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-border); }
+    .chip.warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
+    .chip.danger { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
+
+    /* Quick Command Composer */
+    .composer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 8px 8px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      transition: border-color 140ms var(--ease-out);
+    }
+
+    .composer:focus-within {
+      border-color: var(--ink);
+    }
+
+    .composer input {
+      flex: 1;
+      min-width: 0;
+      height: 34px;
+      border: 0;
+      background: transparent;
+      outline: 0;
+      font-size: 14px;
+    }
+
+    .composer input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .guide-toggle[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    /* Setting rows */
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 13px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .row:first-child,
+    .card-header + .row {
+      border-top: 0;
+      padding-top: 2px;
+    }
+
+    .row:last-child {
+      padding-bottom: 2px;
+    }
+
+    .row-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .row-label {
+      font-size: 13.5px;
+      font-weight: 550;
+    }
+
+    .row-hint {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+
+    .row-error {
+      font-size: 12px;
+      color: var(--danger);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      display: inline-flex;
+      width: 40px;
+      height: 23px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      position: absolute;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .switch-track {
+      width: 100%;
+      height: 100%;
+      border-radius: var(--radius-pill);
+      background: var(--border-strong);
+      transition: background-color 160ms var(--ease-out);
+      position: relative;
+      pointer-events: none;
+    }
+
+    .switch-track::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+      transition: transform 160ms var(--ease-out);
+    }
+
+    .switch input:checked + .switch-track {
+      background: var(--ok);
+    }
+
+    .switch input:checked + .switch-track::after {
+      transform: translateX(17px);
+    }
+
+    .switch input:focus-visible + .switch-track {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    /* Form Controls */
+    select.control,
+    input.control {
+      height: 32px;
+      padding: 0 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      font-size: 13px;
+      min-width: 160px;
+    }
+
+    input[type="number"].control {
+      width: 82px;
+      min-width: 0;
+      text-align: center;
+    }
+
+    input[type="range"] {
+      accent-color: var(--ink);
+      width: 140px;
+      cursor: pointer;
+    }
+
+    .range-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Segmented Control */
+    .segmented {
+      display: inline-flex;
+      padding: 3px;
+      gap: 2px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .segmented button {
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 550;
+      color: var(--ink-secondary);
+      border: 1px solid transparent;
+    }
+
+    .segmented button[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Hotkey Recorder */
+    .hotkey-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .key-combo {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 108px;
+      justify-content: flex-end;
+    }
+
+    .key-combo .empty {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-style: italic;
+    }
+
+    .record-btn.recording {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    /* Voice Hero & Meter */
+    .voice-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 20px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .voice-hero.active {
+      border-color: var(--ok-border);
+      background: var(--ok-bg);
+    }
+
+    .meter-track {
+      height: 6px;
+      border-radius: var(--radius-pill);
+      background: var(--border);
+      overflow: hidden;
+      width: 140px;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-pill);
+      background: var(--ok);
+      transition: width 70ms linear;
+    }
+
+    .transcript-box {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--ink);
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .transcript-box .muted {
+      color: var(--ink-muted);
+    }
+
+    /* Shortcuts & Chips */
+    .shortcut-form {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr auto;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .shortcut-form input {
+      min-width: 0;
+    }
+
+    .shortcut-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .shortcut-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .shortcut-item .phrase {
+      font-weight: 600;
+    }
+
+    .shortcut-item .target {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .example-chip {
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+    }
+
+    /* Theme Cards */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .theme-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border);
+      text-align: left;
+    }
+
+    .theme-card[aria-pressed="true"] {
+      border-color: var(--ink);
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .theme-swatch {
+      width: 100%;
+      height: 36px;
+      border-radius: 7px;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+    }
+
+    .theme-swatch.light { background: linear-gradient(135deg, #faf8f4 55%, #eae5da 55%); }
+    .theme-swatch.dark { background: linear-gradient(135deg, #161513 55%, #2b2925 55%); }
+    .theme-swatch.system { background: linear-gradient(135deg, #faf8f4 50%, #161513 50%); }
+
+    /* History */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 13px;
+    }
+
+    .history-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .history-text {
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-meta {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 1px;
+    }
+
+    .mono-path {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+      overflow-wrap: anywhere;
+    }
+
+    .summary-hotkeys {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .summary-hotkey-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      right: 22px;
+      bottom: 20px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--ink);
+      color: var(--accent-ink);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+      z-index: 50;
+    }
+
+    #toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #toast.error {
+      background: var(--danger);
+      color: var(--danger-ink);
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="7.5"></circle>
+            <path d="M12 8.5v7M8.5 12l3.5-3.5L15.5 12"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Skydive RE</div>
+          <div class="brand-sub">Desktop Agent</div>
+        </div>
+      </div>
+
+      <div class="live-badge" id="sidebar-status">
+        <span class="status-dot" id="sidebar-dot"></span>
+        <span id="sidebar-status-text">Ready</span>
+      </div>
+
+      <nav class="nav" aria-label="Settings sections">
+        <button class="nav-item" data-tab="overview" aria-current="page">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+          Overview
+        </button>
+        <button class="nav-item" data-tab="voice">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg>
+          Voice &amp; Live
+        </button>
+        <button class="nav-item" data-tab="hotkeys">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"></rect><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"></path></svg>
+          Hotkeys
+        </button>
+        <button class="nav-item" data-tab="behavior">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"></path></svg>
+          Behavior &amp; Safety
+        </button>
+        <button class="nav-item" data-tab="appearance">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>
+          Appearance
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn" id="btn-toggle-pill">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="4"></rect><circle cx="8" cy="12" r="1.2"></circle></svg>
+          Show Floating Pill
+        </button>
+        <button class="btn ghost sm" id="btn-quit">Quit Skydive RE</button>
+      </div>
+    </aside>
+
+    <main class="content">
+      <!-- OVERVIEW -->
+      <section class="view stack" id="tab-overview">
+        <header class="page-header">
+          <h1>Overview</h1>
+          <p>Run tasks, check your local setup, and control the floating pill and live voice engine.</p>
+        </header>
+
+        <form class="composer" id="app-composer">
+          <input id="app-task" placeholder="Tell Skydive what to do on your PC…" autocomplete="off" spellcheck="false">
+          <button type="button" class="btn sm guide-toggle" id="app-guide" aria-pressed="false" title="Point at each step so you do it">Guide</button>
+          <button type="submit" class="btn primary sm" id="app-run">Run</button>
+          <button type="button" class="btn danger sm" id="app-stop" hidden>Stop</button>
+        </form>
+
+        <div class="card" id="active-run-card" hidden>
+          <div class="card-header" style="margin-bottom:0">
+            <div>
+              <div class="card-title" id="active-run-phase">Running</div>
+              <div class="card-desc" id="active-run-text">Working…</div>
+            </div>
+            <div style="display:flex;gap:6px">
+              <button type="button" class="btn sm" id="app-yes" hidden>Allow</button>
+              <button type="button" class="btn sm" id="app-no" hidden>Don't</button>
+              <button type="button" class="btn sm" id="app-resume" hidden>Resume</button>
+              <button type="button" class="btn sm" id="app-next" hidden>Next</button>
+              <button type="button" class="btn sm" id="app-pause" hidden>Pause</button>
+              <button type="button" class="btn danger sm" id="app-stop-inline">Stop</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Claude Code</div>
+              <span class="chip" id="claude-chip">Checking…</span>
+            </div>
+            <p class="card-desc" id="claude-desc">Checking your local CLI login…</p>
+            <div style="margin-top:12px">
+              <button type="button" class="btn sm" id="btn-recheck-claude">Re-check</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Live Voice Mode</div>
+              <span class="chip" id="voice-chip">Checking…</span>
+            </div>
+            <p class="card-desc" id="voice-desc">Speak commands like “open youtube” and they execute instantly while you talk.</p>
+            <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+              <button type="button" class="btn sm primary" id="btn-overview-voice">Start Voice Mode</button>
+              <button type="button" class="btn sm" id="btn-overview-download" hidden>Download Model (57 MB)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Active Hotkeys</div>
+              <div class="card-desc">Global shortcuts that work from any Windows app.</div>
+            </div>
+            <button type="button" class="btn sm" data-goto="hotkeys">Customize</button>
+          </div>
+          <div class="summary-hotkeys" id="overview-hotkeys"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Recent Activity</div>
+              <div class="card-desc">Session only — screenshots and recordings are never saved to disk.</div>
+            </div>
+            <button type="button" class="btn ghost sm" id="btn-clear-history">Clear</button>
+          </div>
+          <div class="history-list" id="history-list">
+            <p class="card-desc">No actions yet in this session.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- VOICE & LIVE -->
+      <section class="view stack" id="tab-voice" hidden>
+        <header class="page-header">
+          <h1>Voice &amp; Live Actions</h1>
+          <p>Runs locally on your PC using Whisper. Your voice never leaves this computer.</p>
+        </header>
+
+        <div class="voice-hero" id="voice-hero">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="card-title" style="font-size:15px">Voice Mode</span>
+              <span class="chip" id="voice-hero-chip">Off</span>
+            </div>
+            <div class="card-desc" id="voice-hero-desc">Hands-free continuous listening. Commands trigger as you speak.</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px">
+            <div class="meter-track" title="Live microphone level">
+              <div class="meter-fill" id="voice-meter"></div>
+            </div>
+            <button type="button" class="btn primary" id="btn-voice-toggle">Enable Voice Mode</button>
+          </div>
+        </div>
+
+        <div class="transcript-box">
+          <span id="live-transcript-text" class="muted">Live transcript will appear here when you speak…</span>
+          <span class="chip ok" id="live-last-action" hidden></span>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Live Execution &amp; Audio</div>
+          </div>
+
+          <div class="row">
+            <div class="row-info">
+              <div class="row-label">Act as you speak</div>
+              <div class="row-hint">Match and run commands on partial speech before you finish talking.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="opt-live-voice">
+              <span class="switch-track"></span>
+            </label>
+          </div>
+
+          <div class="row">
+            <div class="row-info">
+              <div class="row-label">Instant local commands</div>
+              <div class="row-hint">Handle “open youtube”, apps, media keys, and tab shortcuts locally in milliseconds without calling Claude.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="opt-instant-commands">
+              <span class="switch-track"></span>
+            </label>
+          </div>
+
+          <div class="row">
+            <div class="row-info">
+              <div class="row-label">Microphone</div>
+              <div class="row-hint">Choose which audio input Voice Mode listens to.</div>
+            </div>
+            <select class="control" id="opt-mic">
+              <option value="">System default</option>
+            </select>
+          </div>
+
+          <div class="row">
+            <div class="row-info">
+              <div class="row-label">Mic sensitivity</div>
+              <div class="row-hint">Lower this in noisy rooms so background sounds don’t trigger listening.</div>
+            </div>
+            <div class="range-wrap">
+              <input type="range" id="opt-sensitivity" min="5" max="100" step="5">
+              <span id="opt-sensitivity-val">50%</span>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="row-info">
+              <div class="row-label">Pause before finalizing</div>
+              <div class="row-hint">How long to wait after you stop speaking before sending full tasks or searches.</div>
+            </div>
+            <div class="range-wrap">
+              <input type="range" id="opt-silence" min="350" max="2000" step="50">
+              <span id="opt-silence-val">750 ms</span>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="row-info">
+              <div class="row-label">Local Whisper model</div>
+              <div class="row-hint" id="model-status-hint">57 MB quantized English model (ggml-base.en-q5_1.bin)</div>
+            </div>
+            <button type="button" class="btn sm" id="btn-model-action">Check</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Custom Voice Shortcuts</div>
+              <div class="card-desc">Map any spoken phrase to a URL, domain, Windows app, or .exe / .lnk shortcut.</div>
+            </div>
+          </div>
+          <form class="shortcut-form" id="shortcut-form">
+            <input class="control" id="sc-phrase" placeholder='Phrase (e.g. "open mail")' autocomplete="off">
+            <input class="control" id="sc-target" placeholder="https://... or notepad.exe" autocomplete="off">
+            <button type="submit" class="btn primary sm" style="height:32px">Add</button>
+          </form>
+          <div class="row-error" id="sc-error" hidden></div>
+          <div class="shortcut-list" id="shortcut-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Built-in Instant Phrases</div>
+              <div class="card-desc">Executed right as you speak them. Complex multi-step requests automatically hand off to Claude.</div>
+            </div>
+          </div>
+          <div class="chip-grid">
+            <span class="example-chip">“open youtube”</span>
+            <span class="example-chip">“open youtube and search for lo fi”</span>
+            <span class="example-chip">“open github”</span>
+            <span class="example-chip">“open spotify”</span>
+            <span class="example-chip">“open gmail”</span>
+            <span class="example-chip">“open notepad”</span>
+            <span class="example-chip">“open settings”</span>
+            <span class="example-chip">“open explorer”</span>
+            <span class="example-chip">“open calculator”</span>
+            <span class="example-chip">“new tab” / “close tab”</span>
+            <span class="example-chip">“volume up” / “mute”</span>
+            <span class="example-chip">“play music” / “next track”</span>
+            <span class="example-chip">“pause” / “resume” / “stop”</span>
+            <span class="example-chip">“stop listening”</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- HOTKEYS -->
+      <section class="view stack" id="tab-hotkeys" hidden>
+        <header class="page-header">
+          <h1>Hotkeys</h1>
+          <p>Click Record on any shortcut and press your preferred key combination. Press Esc to cancel.</p>
+        </header>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Global Shortcuts</div>
+            <button type="button" class="btn sm" id="btn-reset-hotkeys">Reset Defaults</button>
+          </div>
+          <div id="hotkey-rows"></div>
+
+          <div class="row">
+            <div class="row-info">
+              <div class="row-label">Emergency stop (hardware hook)</div>
+              <div class="row-hint">Always active during a task. Press Escape twice within 1 second to halt immediately.</div>
+            </div>
+            <div class="key-combo">
+              <kbd>Esc</kbd>
+              <span style="color:var(--ink-muted);font-size:11px">×2</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Microphone Button Behavior</div>
+          </div>
+          <div class="row">
+            <div class="row-info">
+              <div class="row-label">Voice activation style</div>
+              <div class="row-hint">Toggle mode keeps listening hands-free until you stop it; hold mode records while held down.</div>
+            </div>
+            <div class="segmented" id="seg-voice-hold">
+              <button type="button" data-value="toggle" aria-pressed="true">Toggle</button>
+              <button type="button" data-value="hold" aria-pressed="false">Hold to talk</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BEHAVIOR & SAFETY -->
+      <section class="view stack" id="tab-behavior" hidden>
+        <header class="page-header">
+          <h1>Behavior &amp; Safety</h1>
+          <p>Control cursor pacing, safety pauses, and how Skydive RE starts and stays available.</p>
+        </header>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Automation Controls</div>
+          </div>
+
+          <div class="row">
+            <div class="row-info">
+              <div class="row-label">Cursor speed</div>
+              <div class="row-hint">How fast the pointer moves and types between steps.</div>
+            </div>
+            <div class="segmented" id="seg-speed">
+              <button type="button" data-value="deliberate" aria-pressed="false">Deliberate</button>
+              <button type="button" data-value="normal" aria-pressed="true">Normal</button>
+              <button type="button" data-value="fast" aria-pressed="false">Fast</button>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="row-info">
+              <div class="row-label">Pause when I move the mouse</div>
+              <div class="row-hint">Immediately yields control back to you whenever your hand moves the cursor.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="opt-pause-mouse">
+              <span class="switch-track"></span>
+            </label>
+          </div>
+
+          <div class="row">
+            <div class="row-info">
+              <div class="row-label">Step limit check-in</div>
+              <div class="row-hint">Asks before continuing past this many steps so a stuck loop cannot drain your Claude plan.</div>
+            </div>
+            <input type="number" class="control" id="opt-step-limit" min="5" max="250" step="5">
+          </div>
+
+          <div class="row">
+            <div class="row-info">
+              <div class="row-label">High-risk action confirmations</div>
+              <div class="row-hint">Always asks before deleting files, sending messages, paying/submitting, or running system commands.</div>
+            </div>
+            <span class="chip ok">Always On</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Window &amp; Tray</div>
+          </div>
+
+          <div class="row">
+            <div class="row-info">
+              <div class="row-label">Show floating pill on launch</div>
+              <div class="row-hint">Keep the compact command pill ready on screen when Skydive RE starts.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="opt-start-pill">
+              <span class="switch-track"></span>
+            </label>
+          </div>
+
+          <div class="row">
+            <div class="row-info">
+              <div class="row-label">Minimize to system tray when closed</div>
+              <div class="row-hint">Closing this window keeps hotkeys, Voice Mode, and the floating pill running in the background.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="opt-tray">
+              <span class="switch-track"></span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- APPEARANCE -->
+      <section class="view stack" id="tab-appearance" hidden>
+        <header class="page-header">
+          <h1>Appearance &amp; About</h1>
+          <p>Customize the theme, floating pill position, and view local storage details.</p>
+        </header>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Theme</div>
+          </div>
+          <div class="theme-grid" id="theme-picker">
+            <button type="button" class="theme-card" data-theme="light" aria-pressed="true">
+              <div class="theme-swatch light"></div>
+              <div class="row-label">Light</div>
+            </button>
+            <button type="button" class="theme-card" data-theme="dark" aria-pressed="false">
+              <div class="theme-swatch dark"></div>
+              <div class="row-label">Dark</div>
+            </button>
+            <button type="button" class="theme-card" data-theme="system" aria-pressed="false">
+              <div class="theme-swatch system"></div>
+              <div class="row-label">System</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Floating Pill Position</div>
+          </div>
+          <div class="row">
+            <div class="row-info">
+              <div class="row-label">Placement</div>
+              <div class="row-hint">Choose where the floating pill anchors on your main monitor. You can also drag it by its grip dots.</div>
+            </div>
+            <div class="segmented" id="seg-pill-pos">
+              <button type="button" data-value="bottom_center" aria-pressed="true">Bottom</button>
+              <button type="button" data-value="top_center" aria-pressed="false">Top</button>
+              <button type="button" data-value="custom" aria-pressed="false">Custom</button>
+            </div>
+          </div>
+          <div class="row">
+            <div class="row-info">
+              <div class="row-label">Reset placement</div>
+              <div class="row-hint">Return the pill to bottom center if you moved it off to a corner.</div>
+            </div>
+            <button type="button" class="btn sm" id="btn-reset-pos">Reset Position</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Privacy &amp; Data</div>
+          </div>
+          <p class="card-desc">Screenshots and voice recordings live only in memory and are never saved to disk. Only settings, the speech model, and WebView2 state are stored locally in:</p>
+          <div class="mono-path" id="data-dir-path" style="margin-top:10px">—</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

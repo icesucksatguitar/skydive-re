@@ -1,0 +1,154 @@
+/* Shared design system for Skydive RE — warm paper light + obsidian dark */
+:root {
+  color-scheme: light;
+  --bg: #faf8f4;
+  --bg-subtle: #f2eee6;
+  --surface: #ffffff;
+  --surface-hover: #f6f3ed;
+  --surface-active: #ece7dc;
+  --border: #e4dfd4;
+  --border-strong: #cbc4b4;
+  --ink: #161513;
+  --ink-secondary: #5c574f;
+  --ink-muted: #847e73;
+  --accent: #161513;
+  --accent-ink: #faf8f4;
+  --accent-soft: #eae5da;
+  --ok: #15803d;
+  --ok-bg: #eef9f1;
+  --ok-border: #bbf7d0;
+  --warn: #b45309;
+  --warn-bg: #fef7ea;
+  --warn-border: #fde68a;
+  --danger: #dc2626;
+  --danger-bg: #fef2f2;
+  --danger-border: #fecaca;
+  --danger-ink: #ffffff;
+  --shadow-sm: 0 1px 2px rgba(22, 21, 19, 0.05);
+  --shadow-md: 0 4px 16px rgba(22, 21, 19, 0.08), 0 1px 3px rgba(22, 21, 19, 0.05);
+  --shadow-pill: 0 10px 28px rgba(22, 21, 19, 0.16), 0 2px 6px rgba(22, 21, 19, 0.08), 0 0 0 1px rgba(22, 21, 19, 0.10);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "Cascadia Code", "Cascadia Mono", ui-monospace, Consolas, monospace;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121210;
+  --bg-subtle: #191816;
+  --surface: #1e1d1a;
+  --surface-hover: #262521;
+  --surface-active: #302e29;
+  --border: #2e2c27;
+  --border-strong: #45423a;
+  --ink: #f4f1ea;
+  --ink-secondary: #b5afa3;
+  --ink-muted: #868075;
+  --accent: #f4f1ea;
+  --accent-ink: #141311;
+  --accent-soft: #2a2824;
+  --ok: #4ade80;
+  --ok-bg: rgba(34, 197, 94, 0.12);
+  --ok-border: rgba(74, 222, 128, 0.28);
+  --warn: #fbbf24;
+  --warn-bg: rgba(245, 158, 11, 0.13);
+  --warn-border: rgba(251, 191, 36, 0.3);
+  --danger: #f87171;
+  --danger-bg: rgba(239, 68, 68, 0.14);
+  --danger-border: rgba(248, 113, 113, 0.32);
+  --danger-ink: #190909;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.38), 0 1px 3px rgba(0, 0, 0, 0.25);
+  --shadow-pill: 0 12px 32px rgba(0, 0, 0, 0.52), 0 2px 6px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(244, 241, 234, 0.12);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html, body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+  app-region: no-drag;
+  -webkit-app-region: no-drag;
+  pointer-events: auto;
+}
+
+button {
+  cursor: pointer;
+  border: 1px solid transparent;
+  background: transparent;
+  transition: transform 140ms var(--ease-out), background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out), opacity 140ms var(--ease-out);
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+svg.icon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Skydive RE",
+  "version": "0.1.0",
+  "identifier": "dev.skydive-re.desktop",
+  "build": {
+    "frontendDist": "../ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "security": {
+      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'; img-src 'self' data:"
+    },
+    "windows": [
+      {
+        "label": "main",
+        "url": "app.html",
+        "title": "Skydive RE",
+        "width": 960,
+        "height": 680,
+        "minWidth": 760,
+        "minHeight": 540,
+        "center": true,
+        "visible": true,
+        "decorations": true,
+        "resizable": true,
+        "transparent": false,
+        "alwaysOnTop": false,
+        "dragDropEnabled": false
+      },
+      {
+        "label": "pill",
+        "url": "pill.html",
+        "title": "Skydive RE",
+        "width": 584,
+        "height": 76,
+        "visible": false,
+        "transparent": true,
+        "decorations": false,
+        "shadow": false,
+        "resizable": false,
+        "maximizable": false,
+        "minimizable": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "contentProtected": true,
+        "browserAcceleratorKeys": false,
+        "dragDropEnabled": false
+      },
+      {
+        "label": "overlay",
+        "url": "overlay.html",
+        "title": "Skydive RE overlay",
+        "visible": false,
+        "transparent": true,
+        "noRedirectionBitmap": true,
+        "decorations": false,
+        "shadow": false,
+        "resizable": false,
+        "maximizable": false,
+        "minimizable": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "contentProtected": true,
+        "focus": false,
+        "focusable": false,
+        "dragDropEnabled": false
+      }
+    ]
+  },
+  "bundle": {
+    "active": false,
+    "icon": ["icons/icon.ico"]
+  }
+}

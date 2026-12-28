@@ -1,0 +1,5 @@
+# whisper-rs builds whisper.cpp without optimization in release mode on Windows, which makes it ten times slower:
+# https://codeberg.org/tazz4843/whisper-rs/issues/226
+[env]
+CMAKE_C_FLAGS_RELEASE = "/MD /O2 /Ob2 /DNDEBUG"
+CMAKE_CXX_FLAGS_RELEASE = "/MD /O2 /Ob2 /DNDEBUG /EHsc"
