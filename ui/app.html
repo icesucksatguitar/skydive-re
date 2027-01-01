@@ -1094,6 +1094,18 @@
 
           <div class="row">
             <div class="row-info">
+              <div class="row-label">Claude model</div>
+              <div class="row-hint">Haiku is fastest, Sonnet is balanced, Opus is most capable but slower. Applies from the next task.</div>
+            </div>
+            <div class="segmented" id="seg-model">
+              <button type="button" data-value="opus" aria-pressed="false">Opus</button>
+              <button type="button" data-value="sonnet" aria-pressed="true">Sonnet</button>
+              <button type="button" data-value="haiku" aria-pressed="false">Haiku</button>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="row-info">
               <div class="row-label">Cursor speed</div>
               <div class="row-hint">How fast the pointer moves and types between steps.</div>
             </div>

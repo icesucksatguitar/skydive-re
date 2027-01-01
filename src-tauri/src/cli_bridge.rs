@@ -32,6 +32,26 @@ use windows::Win32::{
     },
 };
 
+/// Which Claude model decides the steps.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Model {
+    #[default]
+    Sonnet,
+    Haiku,
+    Opus,
+}
+
+impl Model {
+    fn alias(self) -> &'static str {
+        match self {
+            Model::Sonnet => "sonnet",
+            Model::Haiku => "haiku",
+            Model::Opus => "opus",
+        }
+    }
+}
+
 /// Everything Claude may answer: the six types in the spec, plus the scroll and drag it also asks for.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "lowercase", deny_unknown_fields)]
@@ -199,7 +219,7 @@ fn write_line(pipe: &Pipe, message: &Value) -> std::io::Result<()> {
 }
 
 impl Claude {
-    pub fn start(guide: bool) -> Result<(Self, Leash), String> {
+    pub fn start(guide: bool, model: Model) -> Result<(Self, Leash), String> {
         let mut cmd = claude().ok_or("Claude Code isn't installed")?;
         cmd.args(["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose"])
             // No hooks, plugins, MCP servers, CLAUDE.md or tools: it can only answer, and only we act.
@@ -208,7 +228,7 @@ impl Claude {
             .args(["--setting-sources=", "--settings", r#"{"crossSessionInbound":"refuse"}"#])
             // Transcripts would put every screenshot on disk.
             .arg("--no-session-persistence")
-            .args(["--model", "sonnet", "--effort", "low"])
+            .args(["--model", model.alias(), "--effort", "low"])
             .args(["--system-prompt", &format!("{RULES}{}", if guide { GUIDE } else { "" })])
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())

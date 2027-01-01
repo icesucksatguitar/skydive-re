@@ -378,6 +378,7 @@ function renderAll() {
   $('opt-tray').checked = !!settings.minimize_to_tray;
   renderSegmented('seg-voice-hold', settings.voice_hold_mode ? 'hold' : 'toggle');
   renderSegmented('seg-speed', settings.speed);
+  renderSegmented('seg-model', settings.model);
   renderSegmented('seg-pill-pos', settings.pill_position);
   renderThemePicker(settings.theme);
   renderHotkeys();
@@ -487,6 +488,9 @@ $('seg-voice-hold').querySelectorAll('button').forEach(btn => {
 });
 $('seg-speed').querySelectorAll('button').forEach(btn => {
   btn.onclick = () => saveSettings({ speed: btn.dataset.value });
+});
+$('seg-model').querySelectorAll('button').forEach(btn => {
+  btn.onclick = () => saveSettings({ model: btn.dataset.value });
 });
 $('seg-pill-pos').querySelectorAll('button').forEach(btn => {
   btn.onclick = () => saveSettings({ pill_position: btn.dataset.value });

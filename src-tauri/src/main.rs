@@ -64,6 +64,7 @@ struct Settings {
     // Existing fields kept identical for backwards compatibility with existing settings.json.
     hotkey: String,
     speed: Speed,
+    model: cli_bridge::Model,
 
     // Hotkeys
     voice_hotkey: String,
@@ -99,6 +100,7 @@ impl Default for Settings {
         Settings {
             hotkey: "Ctrl+Space".into(),
             speed: Speed::Normal,
+            model: cli_bridge::Model::Sonnet,
             voice_hotkey: "Ctrl+Shift+Space".into(),
             app_hotkey: "Ctrl+Shift+O".into(),
             guide_hotkey: "Ctrl+Shift+G".into(),
@@ -298,6 +300,7 @@ fn submit(app: AppHandle, text: String, guide: bool) {
 fn work(app: &AppHandle, run: &Arc<Run>, task: &str) {
     let _ = run.say(0, "Starting"); // fails only if it was stopped already
     overlay::open(app);
+    let model = app.state::<App>().settings.lock().unwrap().model;
     let speed = || app.state::<App>().settings.lock().unwrap().speed;
     let step_limit = || app.state::<App>().settings.lock().unwrap().step_limit;
     let pause_on_mouse = {
@@ -306,7 +309,7 @@ fn work(app: &AppHandle, run: &Arc<Run>, task: &str) {
     };
     let watch = hotkey::Watch::start(app, run.clone(), pause_on_mouse);
     let outcome = match &watch {
-        Ok(_) => catch_unwind(AssertUnwindSafe(|| capture::drive(app, run, task, speed, step_limit)))
+        Ok(_) => catch_unwind(AssertUnwindSafe(|| capture::drive(app, run, task, model, speed, step_limit)))
             .unwrap_or_else(|_| Err("Something broke inside the app. Try again.".into())),
         Err(why) => Err(why.clone()),
     };

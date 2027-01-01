@@ -1,7 +1,7 @@
 //! The eyes and the loop: grab the primary monitor, ask Claude for one action, carry it out, look again.
 
 use crate::{
-    cli_bridge::{Action, Claude, Shape},
+    cli_bridge::{Action, Claude, Model, Shape},
     control::{self, Halt, Phase, Run, Speed, Target, Yes},
     overlay,
 };
@@ -83,10 +83,10 @@ fn fit((w, h): (i32, i32)) -> Option<(i32, i32)> {
 }
 
 /// Runs a task to its end. Returns Claude's summary, None if the user stopped it, or why it could not go on.
-pub fn drive(app: &AppHandle, run: &Run, task: &str, speed: impl Fn() -> Speed, step_limit: impl Fn() -> u32) -> Result<Option<String>, String> {
+pub fn drive(app: &AppHandle, run: &Run, task: &str, model: Model, speed: impl Fn() -> Speed, step_limit: impl Fn() -> u32) -> Result<Option<String>, String> {
     // For the accessibility lookup in control.rs. This thread is new, so COM cannot be up in another mode.
     let _ = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) };
-    let (mut claude, leash) = Claude::start(run.guide)?;
+    let (mut claude, leash) = Claude::start(run.guide, model)?;
     run.hold_leash(leash);
 
     let mut brief = format!("Task: {task}");
@@ -181,8 +181,8 @@ pub fn drive(app: &AppHandle, run: &Run, task: &str, speed: impl Fn() -> Speed, 
                     typed = control::typed_since_enter(&typed, input, &on, done.is_ok());
                     done?;
                     log.push(format!("{doing} -> done"));
-                    // shortcut: a fixed wait for the screen to react; compare two shots if slow apps get misread
-                    run.rest(epoch, 800)?;
+                    // shortcut: a fixed wait for the screen to react; raise it if slow apps get misread (comparing shots costs 150 ms each)
+                    run.rest(epoch, 400)?;
                 }
             }
             Ok(None)
